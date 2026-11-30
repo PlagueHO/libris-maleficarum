@@ -13,7 +13,7 @@
     <!-- Aspire hosting packages -->
     <PackageVersion Include="Aspire.Hosting.Foundry" Version="13.4.6-preview.1.26319.6" />
     <PackageVersion Include="Aspire.Hosting.Azure.CosmosDB" Version="13.6.4" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Search" Version="13.6.4" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Search" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="13.6.4" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="13.6.4" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="13.6.4" />
