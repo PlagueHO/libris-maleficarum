@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed duplicate frontend lockfile entries that prevented the Aspire frontend installer from starting.
 
+### Security
+
+- Updated Vitest to 4.1.12 to address `@vitest/mocker` path traversal and code injection vulnerabilities.
+
 ## [0.1.3] - 2026-05-29
 
 ### Changed
