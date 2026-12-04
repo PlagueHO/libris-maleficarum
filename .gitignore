@@ -409,6 +409,7 @@ build/
 .next/
 .turbo/
 coverage/
+libris-maleficarum-app/test-results/
 *.log
 *.tsbuildinfo
 *.eslintcache
