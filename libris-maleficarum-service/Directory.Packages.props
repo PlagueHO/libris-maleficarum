@@ -6,7 +6,7 @@
     <!-- Aspire integration packages -->
     <PackageVersion Include="Aspire.Azure.AI.OpenAI" Version="13.4.6-preview.1.26319.6" />
     <PackageVersion Include="Aspire.Azure.Search.Documents" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="13.6.4" />
+    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.0" />
     <PackageVersion Include="Aspire.Microsoft.Azure.Cosmos" Version="13.6.4" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.Cosmos" Version="13.6.4" />
 
