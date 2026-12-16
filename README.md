@@ -43,11 +43,11 @@
 ### Prerequisites
 
 - [Node.js 22 LTS](https://nodejs.org/) with [pnpm](https://pnpm.io/)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET SDK](https://dotnet.microsoft.com/download) selected by `libris-maleficarum-service/global.json`, with the .NET 10 and ASP.NET Core 10 runtimes
 - [Docker](https://www.docker.com/) (for Aspire orchestration and Cosmos DB Emulator)
 - [Azure Developer CLI (`azd`)](https://aka.ms/install-azd) (for Azure deployment)
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (optional, for manual Azure operations)
-- [Aspire CLI](https://aka.ms/aspire) (for local orchestration)
+- [Aspire CLI 17.0.2](https://aspire.dev/get-started/install-cli/) (for local orchestration)
 
 ### Run Locally with Aspire
 
@@ -60,6 +60,15 @@ The fastest way to run the full stack locally is with Microsoft Aspire, which or
    cd libris-maleficarum
    ```
 
+1. **Restore the repository-pinned Aspire CLI**
+
+   ```powershell
+   dotnet tool restore --tool-manifest dotnet-tools.json
+   dotnet tool run aspire --version
+   ```
+
+   Use `dotnet tool run aspire run` to run the pinned CLI. If you use `aspire run` directly, ensure the installed CLI matches the repository pin.
+
 1. **Start the entire application stack with Aspire**
 
    ```powershell
@@ -69,6 +78,11 @@ The fastest way to run the full stack locally is with Microsoft Aspire, which or
    This starts all services and starts the Aspire Dashboard for observability (logs, traces, metrics).
 
    The app is served at `https://127.0.0.1:4000` (the first run generates a self-signed SSL certificate — your browser will warn).
+
+The AppHost uses Aspire 17 `AddDotnetProject` resources. These resources do not yet support Aspire watch mode. Foundry hosting and the Azure AI client integration use matching preview packages because stable versions are not available. See the [Aspire upgrade guidance](https://aspire.dev/whats-new/upgrade-aspire/).
+
+> [!WARNING]
+> Azure AI Search and Foundry have no local emulators in this setup. Starting the AppHost can provision Azure resources if existing connections are not configured.
 
 ### Frontend-Only Development
 
@@ -97,7 +111,7 @@ pnpm dev
 
 | Command | Description |
 |---|---|
-| `dotnet run --project src/Orchestration/AppHost` | Start Aspire orchestration |
+| `aspire run` | Start Aspire orchestration |
 | `dotnet build LibrisMaleficarum.slnx` | Build all projects |
 | `dotnet test LibrisMaleficarum.slnx` | Run all tests |
 | `dotnet test --filter TestCategory=Unit` | Run unit tests only |

@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "libris-maleficarum-service/src/Orchestration/AppHost/LibrisMaleficarum.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
   }
 }

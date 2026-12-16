@@ -12,14 +12,11 @@ else
     echo "✅ Azure Developer CLI (azd) already installed"
 fi
 
-# Install Aspire CLI (global dotnet tool)
-echo "📦 Installing .NET Aspire CLI..."
-if ! dotnet tool list -g | grep -q "aspire"; then
-    dotnet tool install -g Aspire.Cli --prerelease
-    echo "✅ Aspire CLI installed successfully"
-else
-    echo "✅ Aspire CLI already installed"
-fi
+# Install the repository-pinned Aspire CLI.
+echo "📦 Installing Aspire CLI..."
+aspire_version=$(node -p "JSON.parse(require('node:fs').readFileSync('dotnet-tools.json', 'utf8')).tools['aspire.cli'].version")
+dotnet tool update --global Aspire.Cli --version "$aspire_version" --allow-downgrade
+echo "✅ Aspire CLI installed successfully"
 
 # Install ReportGenerator (global dotnet tool)
 echo "📦 Installing ReportGenerator CLI..."
