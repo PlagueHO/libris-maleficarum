@@ -166,7 +166,7 @@ pnpm test:coverage     # Generate coverage report
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.Testing" Version="13.1.0" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
     <PackageReference Include="FluentAssertions" Version="7.0.0" />
     <PackageReference Include="NSubstitute" Version="5.3.0" />
   </ItemGroup>
@@ -180,6 +180,8 @@ pnpm test:coverage     # Generate coverage report
   </ItemGroup>
 </Project>
 ```
+
+Aspire package versions are managed in `libris-maleficarum-service/Directory.Packages.props` and currently target 17.0.2. Restore the pinned CLI with `dotnet tool restore --tool-manifest dotnet-tools.json` from the repository root before AppHost checks. Aspire 17 requires its CLI bundle for orchestration. Keep AppHost test metadata references when migrating application resources to `AddDotnetProject`; the new resources do not yet support Aspire watch mode.
 
 **SDK Configuration (global.json)**:
 

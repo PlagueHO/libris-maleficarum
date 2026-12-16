@@ -1,12 +1,12 @@
 using LibrisMaleficarum.Domain.Interfaces.Services;
 using LibrisMaleficarum.Infrastructure.Services;
 using LibrisMaleficarum.SearchIndexWorker;
-using Azure.AI.OpenAI;
 using Azure.Identity;
 using Azure.Search.Documents;
 using Azure.Search.Documents.Indexes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Azure.Cosmos;
+using OpenAI;
 using OpenAI.Embeddings;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
@@ -46,16 +46,16 @@ builder.Services.AddSingleton<SearchClient>(sp =>
 });
 
 // Configure Azure AI Foundry OpenAI client via Aspire client integration
-// Registers AzureOpenAIClient using the "embedding" deployment connection from AppHost
+// Registers OpenAIClient using the "embedding" deployment connection from AppHost
 builder.AddAzureOpenAIClient("embedding",
     configureSettings: settings => settings.Credential = credential);
 
-// Register EmbeddingClient from AzureOpenAIClient for vector embedding generation.
+// Register EmbeddingClient from OpenAIClient for vector embedding generation.
 // EmbeddingDeploymentName must match the Aspire AddModelDeployment resource name ("embedding"),
 // not the model name — Azure AI Foundry deployment name and model name are independent.
 builder.Services.AddSingleton<EmbeddingClient>(sp =>
 {
-    var openAIClient = sp.GetRequiredService<AzureOpenAIClient>();
+    var openAIClient = sp.GetRequiredService<OpenAIClient>();
     var opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AppSearchOptions>>().Value;
     return openAIClient.GetEmbeddingClient(opts.EmbeddingDeploymentName);
 });
@@ -68,7 +68,7 @@ builder.Services.AddSingleton<EmbeddingClient>(sp =>
 // produces JsonValueKind.Undefined elements, causing every change feed entry to be skipped.
 builder.AddAzureCosmosClient("cosmosdb",
     configureSettings: settings => settings.Credential = credential,
-    configureClientOptions: options =>
+    configureClientOptions: (_, options) =>
     {
         options.ConnectionMode = ConnectionMode.Gateway;
         options.RequestTimeout = TimeSpan.FromSeconds(60);

@@ -123,7 +123,7 @@ var storage = builder.AddAzureStorage("storage")
 var blobs = storage.AddBlobs("blobs");
 
 // Add the API service with Cosmos DB and Blob Storage references
-var apiService = builder.AddProject<Projects.LibrisMaleficarum_Api>("api")
+var apiService = builder.AddDotnetProject("api", "../../Api/LibrisMaleficarum.Api.csproj")
     .WithReference(cosmosDb)
     .WithReference(blobs)
     .WithReference(aiSearch)
@@ -153,7 +153,7 @@ if (!string.IsNullOrEmpty(entraClientId))
 
 // Add the Search Index Worker service (Change Feed Processor for AI Search sync)
 // Runs independently from the API for fault isolation, independent scaling, and deployment independence
-var searchWorker = builder.AddProject<Projects.LibrisMaleficarum_SearchIndexWorker>("search-index-worker")
+var searchWorker = builder.AddDotnetProject("search-index-worker", "../../Worker/SearchIndexWorker/LibrisMaleficarum.SearchIndexWorker.csproj")
     .WithReference(cosmosDb)
     .WithReference(aiSearch)
     .WithReference(embeddingDeployment)
@@ -185,7 +185,7 @@ if (!string.IsNullOrEmpty(entraClientId))
 var sampleDataPath = Path.GetFullPath(
     Path.Combine(GetSourceFileDirectory(), "..", "..", "..", "..", "samples", "worlds", "grimhollow"));
 
-builder.AddProject<Projects.LibrisMaleficarum_Cli>("seed-importer")
+builder.AddDotnetProject("seed-importer", "../../Tools/Cli/LibrisMaleficarum.Cli.csproj")
     .WithEnvironment("LIBRIS_API_URL", apiService.GetEndpoint("http"))
     .WithEnvironment("LIBRIS_API_TOKEN", "development-seed")
     .WithArgs("world", "import", "--source", sampleDataPath, "--verbose")

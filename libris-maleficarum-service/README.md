@@ -10,7 +10,8 @@ Get up and running in under 5 minutes with Aspire's single-command developer exp
 
 ### Prerequisites
 
-- **.NET 10 SDK**: [Download](https://dotnet.microsoft.com/download/dotnet/10.0)
+- **.NET SDK**: Use the version in `global.json` with the .NET 10 and ASP.NET Core 10 runtimes. [Download .NET](https://dotnet.microsoft.com/download).
+- **Aspire CLI 17.0.2**: Restore the repository pin from the root with `dotnet tool restore --tool-manifest dotnet-tools.json`. Use `dotnet tool run aspire --version` to check it.
 - **Docker Desktop**: Required for Cosmos DB Emulator
 - **Visual Studio Code** or **Visual Studio 2022** (17.12+)
 
@@ -32,7 +33,7 @@ Get up and running in under 5 minutes with Aspire's single-command developer exp
 1. **Start all services with Aspire**:
 
    ```powershell
-   dotnet run --project src/Orchestration/AppHost
+   aspire run
    ```
 
    This single command:
@@ -40,6 +41,8 @@ Get up and running in under 5 minutes with Aspire's single-command developer exp
    - ✅ Starts the API service on HTTPS
    - ✅ Opens Aspire Dashboard at https://localhost:15888
    - ✅ Configures service discovery and connections automatically
+
+   Use `dotnet tool run aspire run` if the global CLI does not match the repository pin. The AppHost uses `AddDotnetProject`, which does not yet support Aspire watch mode. Foundry hosting and the Azure AI client integration remain preview dependencies. Azure AI Search and Foundry can provision Azure resources when existing connections are not configured.
 
 1. **Verify services are running**:
 
@@ -223,12 +226,12 @@ Detailed OpenAPI specifications are maintained in:
 
 ## Technology Stack
 
-- **.NET 10** - Runtime and SDK
+- **.NET 10** - Application runtime; the SDK version is selected by `global.json`
 - **ASP.NET Core** - Web framework
 - **Entity Framework Core 10** - ORM with Cosmos DB provider
 - **Azure Cosmos DB** - NoSQL database (partition key: WorldId)
 - **Azure Blob Storage** - Asset file storage
-- **Aspire.NET 13.1** - Local development orchestration
+- **Aspire 17.0.2** - Local development orchestration
 - **FluentValidation** - Request validation
 - **MSTest** - Test framework
 - **FluentAssertions** - Test assertion library
