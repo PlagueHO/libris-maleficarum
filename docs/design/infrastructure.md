@@ -48,6 +48,8 @@ All Azure services are deployed with Private Endpoints for secure communication:
 
 Azure AI Search can use `AZURE_AI_SEARCH_LOCATION` independently from the primary deployment location. Continuous Delivery defaults this value to `eastus2`, which prevents a regional Search capacity failure in the primary Foundry region.
 
+For an existing environment, set `AZURE_AI_SEARCH_LOCATION` to the region of its current Search service before rollout. Otherwise, the workflow may try to redeploy that service in `eastus2`; Azure AI Search cannot move in place, so provisioning will fail. To relocate Search intentionally, deploy a replacement service and migrate its indexes. Changing `AZURE_AI_SEARCH_LOCATION` alone does not move the service or its indexes.
+
 Private DNS Zones are automatically linked to the Virtual Network for proper DNS resolution.
 
 ## Core Resources
