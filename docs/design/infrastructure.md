@@ -46,6 +46,8 @@ All Azure services are deployed with Private Endpoints for secure communication:
 - **AI Search**: Private endpoint in shared subnet
 - **AI Services**: Private endpoint in shared subnet
 
+Azure AI Search can use `AZURE_AI_SEARCH_LOCATION` independently from the primary deployment location. Continuous Delivery defaults this value to `eastus2`, which prevents a regional Search capacity failure in the primary Foundry region.
+
 Private DNS Zones are automatically linked to the Virtual Network for proper DNS resolution.
 
 ## Core Resources
@@ -82,6 +84,10 @@ The following resources are always deployed as part of the Libris Maleficarum ar
 | -------- | ------- | ------------- |
 | Azure AI Services | Multi-service AI capabilities with private endpoint | [avm/res/cognitive-services/account](https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/cognitive-services/account) |
 | Azure AI Search | Search and indexing with private endpoint | [avm/res/search/search-service](https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/search/search-service) |
+
+### Search telemetry alerts
+
+The Search worker telemetry alerts query the Log Analytics `customMetrics` table through scheduled query rules. This avoids provisioning metric alerts before the application has emitted the custom metric definitions.
 
 ### Application Hosting
 

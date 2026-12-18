@@ -7,6 +7,9 @@
       },
       "location": {
         "value": "${AZURE_LOCATION}"
+      },
+      "aiSearchLocation": {
+        "value": "${AZURE_AI_SEARCH_LOCATION}"
       }
     }
 }
