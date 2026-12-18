@@ -136,7 +136,7 @@ module resourceGroup 'br/public:avm/res/resources/resource-group:0.4.4' = {
 }
 
 // Create the Log Analytics workspace using Azure Verified Module (AVM)
-module logAnalyticsWorkspace 'br/public:avm/res/operational-insights/workspace:0.15.1' = {
+module logAnalyticsWorkspace 'br/public:avm/res/operational-insights/workspace:0.16.2' = {
   name: 'logAnalytics-workspace-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -148,7 +148,7 @@ module logAnalyticsWorkspace 'br/public:avm/res/operational-insights/workspace:0
 }
 
 // Create the Application Insights resource using Azure Verified Module (AVM)
-module applicationInsights 'br/public:avm/res/insights/component:0.7.2' = {
+module applicationInsights 'br/public:avm/res/insights/component:0.8.0' = {
   name: 'application-insights-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -161,7 +161,7 @@ module applicationInsights 'br/public:avm/res/insights/component:0.7.2' = {
 }
 
 // Create the Virtual Network and subnets using Azure Verified Modules (AVM)
-module virtualNetwork 'br/public:avm/res/network/virtual-network:0.9.0' = {
+module virtualNetwork 'br/public:avm/res/network/virtual-network:0.11.0' = {
   name: 'virtual-network-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -194,7 +194,7 @@ module keyVaultPrivateDnsZone 'br/public:avm/res/network/private-dns-zone:0.8.1'
 }
 
 // Create a Key Vault with private endpoint in the shared subnet using Azure Verified Module (AVM)
-module keyVault 'br/public:avm/res/key-vault/vault:0.13.3' = {
+module keyVault 'br/public:avm/res/key-vault/vault:0.15.0' = {
   name: 'keyvault-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -254,7 +254,7 @@ module staticSite 'br/public:avm/res/web/static-site:0.9.6' = {
 }
 
 // Create Azure Container Apps Environment in the frontend subnet using Azure Verified Module (AVM)
-module containerAppsEnvironment 'br/public:avm/res/app/managed-environment:0.13.3' = {
+module containerAppsEnvironment 'br/public:avm/res/app/managed-environment:0.17.1' = {
   name: 'container-apps-environment-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -287,7 +287,7 @@ module aspireDashboard 'aspire-dashboard.bicep' = {
 
 // --------- BACKEND API CONTAINER APP ---------
 // Deploy the backend API as a Container App using Azure Verified Module (AVM)
-module containerApp 'br/public:avm/res/app/container-app:0.23.0' = {
+module containerApp 'br/public:avm/res/app/container-app:0.23.1' = {
   name: 'container-app-api-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [
@@ -372,7 +372,7 @@ module storageBlobPrivateDnsZone 'br/public:avm/res/network/private-dns-zone:0.8
 }
 
 // Create a Storage Account with private endpoint in the backend subnet using Azure Verified Module (AVM)
-module storageAccount 'br/public:avm/res/storage/storage-account:0.33.1' = {
+module storageAccount 'br/public:avm/res/storage/storage-account:0.33.4' = {
   name: 'storage-account-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -442,7 +442,7 @@ module cosmosDbPrivateDnsZone 'br/public:avm/res/network/private-dns-zone:0.8.1'
 }
 
 // Create a Cosmos DB account with private endpoint in the backend subnet using Azure Verified Module (AVM)
-module cosmosDbAccount 'br/public:avm/res/document-db/database-account:0.19.0' = {
+module cosmosDbAccount 'br/public:avm/res/document-db/database-account:0.21.2' = {
   name: 'cosmos-db-account-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -458,9 +458,7 @@ module cosmosDbAccount 'br/public:avm/res/document-db/database-account:0.19.0' =
       }
     ]
     enableAutomaticFailover: false
-    capabilitiesToAdd: [
-      'EnableServerless'
-    ]
+    capacityMode: 'Serverless'
     databaseAccountOfferType: 'Standard'
     diagnosticSettings: [
       {
@@ -518,7 +516,7 @@ module aiSearchPrivateDnsZone 'br/public:avm/res/network/private-dns-zone:0.8.1'
 }
 
 // Create Azure AI Search service with private endpoint in the shared subnet using Azure Verified Module (AVM)
-module aiSearchService 'br/public:avm/res/search/search-service:0.12.2' = {
+module aiSearchService 'br/public:avm/res/search/search-service:0.13.1' = {
   name: 'ai-search-service-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
   dependsOn: [resourceGroup]
@@ -536,6 +534,11 @@ module aiSearchService 'br/public:avm/res/search/search-service:0.12.2' = {
         metricCategories: [
           {
             category: 'AllMetrics'
+          }
+        ]
+        logCategoriesAndGroups: [
+          {
+            categoryGroup: 'allLogs'
           }
         ]
         name: sendTologAnalyticsCustomSettingName
