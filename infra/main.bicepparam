@@ -3,6 +3,7 @@ using './main.bicep'
 // Environment Configuration
 param environmentName = readEnvironmentVariable('AZURE_ENV_NAME', 'azdtemp')
 param location = readEnvironmentVariable('AZURE_LOCATION', 'EastUS2')
+param aiSearchLocation = readEnvironmentVariable('AZURE_AI_SEARCH_LOCATION', 'EastUS2')
 
 // Resource Group Configuration
 param resourceGroupName = readEnvironmentVariable('AZURE_RESOURCE_GROUP', '')

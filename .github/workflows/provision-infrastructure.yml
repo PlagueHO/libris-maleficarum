@@ -67,6 +67,7 @@ jobs:
       AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || inputs.AZURE_ENV_NAME }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION || inputs.AZURE_LOCATION }}
+      AZURE_AI_SEARCH_LOCATION: ${{ vars.AZURE_AI_SEARCH_LOCATION || 'eastus2' }}
       AZURE_PRINCIPAL_ID_TYPE: 'ServicePrincipal'
 
     outputs:
@@ -118,6 +119,7 @@ jobs:
           if [ -n "$CONTAINER_IMAGE_API" ]; then
             azd env set API_CONTAINER_IMAGE "$CONTAINER_IMAGE_API"
           fi
+          azd env set AZURE_AI_SEARCH_LOCATION "$AZURE_AI_SEARCH_LOCATION"
           # Set Static Web App location override (required when primary region doesn't support Microsoft.Web/staticSites).
           STATIC_WEB_APP_LOCATION="${{ vars.AZURE_STATIC_WEB_APP_LOCATION }}"
           if [ -n "$STATIC_WEB_APP_LOCATION" ]; then

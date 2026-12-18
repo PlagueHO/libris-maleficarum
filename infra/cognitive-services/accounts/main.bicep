@@ -526,6 +526,10 @@ resource cognitiveService_diagnosticSettings 'Microsoft.Insights/diagnosticSetti
 module cognitiveService_privateEndpoints 'br/public:avm/res/network/private-endpoint:0.12.2' = [
   for (privateEndpoint, index) in (privateEndpoints ?? []): {
     name: take('${uniqueString(deployment().name, location)}-cognitiveService-PrivateEndpoint-${index}', 64)
+    dependsOn: [
+      cognitiveService_raiPolicies
+      cognitiveService_deployments
+    ]
     scope: az.resourceGroup(
       split(privateEndpoint.?resourceGroupResourceId ?? resourceGroup().id, '/')[2],
       split(privateEndpoint.?resourceGroupResourceId ?? resourceGroup().id, '/')[4]

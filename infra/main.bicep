@@ -13,6 +13,9 @@ param environmentName string
 @description('Primary location for all resources')
 param location string
 
+@description('Location for Azure AI Search. Leave empty to use the primary location.')
+param aiSearchLocation string = ''
+
 // Optional parameters to override the default azd resource naming conventions.
 // Add the following to main.bicepparam to provide values:
 // param resourceGroupName = readEnvironmentVariable('AZURE_RESOURCE_GROUP', 'myGroupName')
@@ -71,6 +74,7 @@ var resourceToken = toLower(uniqueString(subscription().id, environmentName, loc
 
 var effectiveResourceGroupName = !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}${environmentName}'
 var effectiveStaticWebAppLocation = !empty(staticWebAppLocation) ? staticWebAppLocation : location
+var effectiveAiSearchLocation = !empty(aiSearchLocation) ? aiSearchLocation : location
 var effectiveStaticWebAppCustomDomain = toLower(trim(staticWebAppCustomDomain))
 var deploymentId = uniqueString(subscription().id, environmentName, location)
 var logAnalyticsName = '${abbrs.operationalInsightsWorkspaces}${environmentName}'
@@ -522,7 +526,7 @@ module aiSearchService 'br/public:avm/res/search/search-service:0.13.1' = {
   dependsOn: [resourceGroup]
   params: {
     name: aiSearchName
-    location: location
+    location: effectiveAiSearchLocation
     sku: 'basic'
     semanticSearch: 'standard'
     disableLocalAuth: true
@@ -1067,130 +1071,126 @@ module indexingFailureAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
   }
 }
 
-// Alert when worker liveness indicates stopped/unhealthy state.
-module searchWorkerLivenessAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
+// Alert when worker liveness indicates stopped or unhealthy state.
+module searchWorkerLivenessAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-worker-liveness-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup]
+  dependsOn: [resourceGroup, applicationInsights]
   params: {
     name: 'search-worker-liveness-alert-${environmentName}'
-    location: 'global'
+    location: location
     tags: tags
     severity: 1
     evaluationFrequency: 'PT5M'
     windowSize: 'PT5M'
-    criteria: {
-      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
-      allof: [
+    criterias: {
+      allOf: [
         {
-          name: 'SearchWorkerLivenessLow'
-          metricName: 'search.worker.alive'
-          metricNamespace: 'microsoft.insights/components'
+          query: '''customMetrics
+| where name == 'search.worker.alive'
+| summarize AggregatedValue = min(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'LessThan'
           threshold: 1
-          timeAggregation: 'Average'
-          criterionType: 'StaticThresholdCriterion'
+          timeAggregation: 'Minimum'
+          metricMeasureColumn: 'AggregatedValue'
         }
       ]
     }
     scopes: [
-      applicationInsights.outputs.resourceId
+      logAnalyticsWorkspace.outputs.resourceId
     ]
   }
 }
 
 // Alert when any batch-level failures are recorded.
-module searchBatchFailureAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
+module searchBatchFailureAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-batch-failure-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup]
+  dependsOn: [resourceGroup, applicationInsights]
   params: {
     name: 'search-batch-failure-alert-${environmentName}'
-    location: 'global'
+    location: location
     tags: tags
     severity: 2
     evaluationFrequency: 'PT5M'
     windowSize: 'PT5M'
-    criteria: {
-      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
-      allof: [
+    criterias: {
+      allOf: [
         {
-          name: 'SearchBatchFailures'
-          metricName: 'search.batch.failures'
-          metricNamespace: 'microsoft.insights/components'
+          query: '''customMetrics
+| where name == 'search.batch.failures'
+| summarize AggregatedValue = sum(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 0
           timeAggregation: 'Total'
-          criterionType: 'StaticThresholdCriterion'
+          metricMeasureColumn: 'AggregatedValue'
         }
       ]
     }
     scopes: [
-      applicationInsights.outputs.resourceId
+      logAnalyticsWorkspace.outputs.resourceId
     ]
   }
 }
 
 // Alert when embedding latency remains above threshold.
-module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
+module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-embedding-latency-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup]
+  dependsOn: [resourceGroup, applicationInsights]
   params: {
     name: 'search-embedding-latency-alert-${environmentName}'
-    location: 'global'
+    location: location
     tags: tags
     severity: 2
     evaluationFrequency: 'PT5M'
     windowSize: 'PT5M'
-    criteria: {
-      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
-      allof: [
+    criterias: {
+      allOf: [
         {
-          name: 'SearchEmbeddingLatencyHigh'
-          metricName: 'search.embedding.latency.ms'
-          metricNamespace: 'microsoft.insights/components'
+          query: '''customMetrics
+| where name == 'search.embedding.latency.ms'
+| summarize AggregatedValue = avg(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 2000
           timeAggregation: 'Average'
-          criterionType: 'StaticThresholdCriterion'
+          metricMeasureColumn: 'AggregatedValue'
         }
       ]
     }
     scopes: [
-      applicationInsights.outputs.resourceId
+      logAnalyticsWorkspace.outputs.resourceId
     ]
   }
 }
 
 // Alert when batch processing latency remains above threshold.
-module searchBatchLatencyAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
+module searchBatchLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-batch-latency-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup]
+  dependsOn: [resourceGroup, applicationInsights]
   params: {
     name: 'search-batch-latency-alert-${environmentName}'
-    location: 'global'
+    location: location
     tags: tags
     severity: 3
     evaluationFrequency: 'PT5M'
     windowSize: 'PT5M'
-    criteria: {
-      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
-      allof: [
+    criterias: {
+      allOf: [
         {
-          name: 'SearchBatchLatencyHigh'
-          metricName: 'search.batch.latency.ms'
-          metricNamespace: 'microsoft.insights/components'
+          query: '''customMetrics
+| where name == 'search.batch.latency.ms'
+| summarize AggregatedValue = avg(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 5000
           timeAggregation: 'Average'
-          criterionType: 'StaticThresholdCriterion'
+          metricMeasureColumn: 'AggregatedValue'
         }
       ]
     }
     scopes: [
-      applicationInsights.outputs.resourceId
+      logAnalyticsWorkspace.outputs.resourceId
     ]
   }
 }

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Continuous Delivery infrastructure provisioning for regional AI Search capacity, Foundry private endpoint readiness, and custom Search telemetry alerts.
 - Removed duplicate frontend lockfile entries that prevented the Aspire frontend installer from starting.
 
 ### Security
