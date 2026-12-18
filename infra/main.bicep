@@ -1088,11 +1088,11 @@ module searchWorkerLivenessAlert 'br/public:avm/res/insights/scheduled-query-rul
         {
           query: '''customMetrics
 | where name == 'search.worker.alive'
-| summarize AggregatedValue = min(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
+| summarize AlertValue = min(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'LessThan'
           threshold: 1
           timeAggregation: 'Minimum'
-          metricMeasureColumn: 'AggregatedValue'
+          metricMeasureColumn: 'AlertValue'
         }
       ]
     }
@@ -1119,11 +1119,11 @@ module searchBatchFailureAlert 'br/public:avm/res/insights/scheduled-query-rule:
         {
           query: '''customMetrics
 | where name == 'search.batch.failures'
-| summarize AggregatedValue = sum(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
+| summarize AlertValue = sum(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 0
           timeAggregation: 'Total'
-          metricMeasureColumn: 'AggregatedValue'
+          metricMeasureColumn: 'AlertValue'
         }
       ]
     }
@@ -1150,11 +1150,11 @@ module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-r
         {
           query: '''customMetrics
 | where name == 'search.embedding.latency.ms'
-| summarize AggregatedValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
+| summarize AlertValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 2000
           timeAggregation: 'Average'
-          metricMeasureColumn: 'AggregatedValue'
+          metricMeasureColumn: 'AlertValue'
         }
       ]
     }
@@ -1181,11 +1181,11 @@ module searchBatchLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:
         {
           query: '''customMetrics
 | where name == 'search.batch.latency.ms'
-| summarize AggregatedValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
+| summarize AlertValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 5000
           timeAggregation: 'Average'
-          metricMeasureColumn: 'AggregatedValue'
+          metricMeasureColumn: 'AlertValue'
         }
       ]
     }
