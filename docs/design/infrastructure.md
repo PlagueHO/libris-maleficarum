@@ -147,6 +147,14 @@ All Azure resources are provisioned using **Bicep with Azure Verified Modules (A
 - Document breaking changes in CHANGELOG.md
 - Use `bicep lint` to validate templates before deployment
 
+### Module Upgrade Compatibility
+
+The Cosmos DB module 0.21.2 uses Azure API `2026-04-01-preview`. Set `capacityMode: 'Serverless'` instead of adding `EnableServerless` to `capabilitiesToAdd`. This preserves serverless capacity without changing database names or document schemas. See the [Cosmos DB release notes](https://github.com/Azure/bicep-registry-modules/blob/bb1e5811533edeae9baed0abae7813d9a4f19271/avm/res/document-db/database-account/CHANGELOG.md).
+
+The AI Search module 0.13.1 no longer enables logs when only metrics are selected. Its diagnostic settings explicitly select `allLogs` and `AllMetrics` to preserve both. See the [AI Search release notes](https://github.com/Azure/bicep-registry-modules/blob/bb1e5811533edeae9baed0abae7813d9a4f19271/avm/res/search/search-service/CHANGELOG.md).
+
+Local Bicep builds check compilation only. Before production deployment, review Azure what-if results for resource replacement or deletion. Test the updated modules in a non-production environment.
+
 ## Security & Best Practices
 
 1. **Managed Identities** – API key authentication can be disabled. All resources use managed identities to authenticate to other Azure services.

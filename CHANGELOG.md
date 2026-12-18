@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated 10 Azure Verified Modules to their latest published versions. Preserved Cosmos DB serverless capacity with `capacityMode: 'Serverless'` and retained AI Search logs and metrics. The Cosmos DB module now uses Azure API `2026-04-01-preview`; review Azure what-if results and test in a non-production environment before production deployment.
 - Updated Aspire CLI, hosting, client, and testing packages to 17.0.2, with matching Foundry and Azure AI client previews. Migrated the AppHost to `Microsoft.NET.Sdk` and `AddDotnetProject`, and replaced the discontinued Azure OpenAI integration with `Aspire.Azure.AI.Extensions.OpenAI`.
 - Aligned devcontainer setup with the repository CLI pin. Restore the CLI with `dotnet tool restore --tool-manifest dotnet-tools.json` before local checks. The new .NET project resources do not yet support Aspire watch mode.
 - Aligned Dependabot with `dependabot-monthly-v1`: monthly Auckland routine updates, canonical per-ecosystem groups, and event-driven security updates.
