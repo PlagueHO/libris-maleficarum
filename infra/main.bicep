@@ -1075,7 +1075,7 @@ module indexingFailureAlert 'br/public:avm/res/insights/metric-alert:0.4.1' = {
 module searchWorkerLivenessAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-worker-liveness-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup, applicationInsights]
+  dependsOn: [resourceGroup]
   params: {
     name: 'search-worker-liveness-alert-${environmentName}'
     location: location
@@ -1097,7 +1097,7 @@ module searchWorkerLivenessAlert 'br/public:avm/res/insights/scheduled-query-rul
       ]
     }
     scopes: [
-      logAnalyticsWorkspace.outputs.resourceId
+      applicationInsights.outputs.resourceId
     ]
   }
 }
@@ -1106,7 +1106,7 @@ module searchWorkerLivenessAlert 'br/public:avm/res/insights/scheduled-query-rul
 module searchBatchFailureAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-batch-failure-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup, applicationInsights]
+  dependsOn: [resourceGroup]
   params: {
     name: 'search-batch-failure-alert-${environmentName}'
     location: location
@@ -1128,7 +1128,7 @@ module searchBatchFailureAlert 'br/public:avm/res/insights/scheduled-query-rule:
       ]
     }
     scopes: [
-      logAnalyticsWorkspace.outputs.resourceId
+      applicationInsights.outputs.resourceId
     ]
   }
 }
@@ -1137,7 +1137,7 @@ module searchBatchFailureAlert 'br/public:avm/res/insights/scheduled-query-rule:
 module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-embedding-latency-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup, applicationInsights]
+  dependsOn: [resourceGroup]
   params: {
     name: 'search-embedding-latency-alert-${environmentName}'
     location: location
@@ -1150,7 +1150,7 @@ module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-r
         {
           query: '''customMetrics
 | where name == 'search.embedding.latency.ms'
-| summarize AggregatedValue = avg(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
+| summarize AggregatedValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 2000
           timeAggregation: 'Average'
@@ -1159,7 +1159,7 @@ module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-r
       ]
     }
     scopes: [
-      logAnalyticsWorkspace.outputs.resourceId
+      applicationInsights.outputs.resourceId
     ]
   }
 }
@@ -1168,7 +1168,7 @@ module searchEmbeddingLatencyAlert 'br/public:avm/res/insights/scheduled-query-r
 module searchBatchLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:0.6.1' = {
   name: 'search-batch-latency-alert-deployment-${deploymentId}'
   scope: az.resourceGroup(effectiveResourceGroupName)
-  dependsOn: [resourceGroup, applicationInsights]
+  dependsOn: [resourceGroup]
   params: {
     name: 'search-batch-latency-alert-${environmentName}'
     location: location
@@ -1181,7 +1181,7 @@ module searchBatchLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:
         {
           query: '''customMetrics
 | where name == 'search.batch.latency.ms'
-| summarize AggregatedValue = avg(todouble(coalesce(valueSum, value))) by bin(timestamp, 5m)'''
+| summarize AggregatedValue = sum(todouble(valueSum)) / sum(todouble(valueCount)) by bin(timestamp, 5m)'''
           operator: 'GreaterThan'
           threshold: 5000
           timeAggregation: 'Average'
@@ -1190,7 +1190,7 @@ module searchBatchLatencyAlert 'br/public:avm/res/insights/scheduled-query-rule:
       ]
     }
     scopes: [
-      logAnalyticsWorkspace.outputs.resourceId
+      applicationInsights.outputs.resourceId
     ]
   }
 }
